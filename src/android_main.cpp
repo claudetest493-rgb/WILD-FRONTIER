@@ -137,13 +137,12 @@ void draw(Game& g,float dt) {
 }
 }
 void android_main(android_app* app) {
-  app_dummy();
   Game game; game.app=app;
   app->userData=&game; app->onAppCmd=command; app->onInputEvent=input;
   auto previous=std::chrono::steady_clock::now();
   while(!app->destroyRequested) {
     int events=0; android_poll_source* source=nullptr;
-    while(ALooper_pollOnce(game.ready?0:100,-1,&events,reinterpret_cast<void**>(&source))>=0) {
+    while(ALooper_pollOnce(game.ready?0:100,nullptr,&events,reinterpret_cast<void**>(&source))>=0) {
       if(source) source->process(app,source);
       if(app->destroyRequested) break;
     }
