@@ -9,6 +9,7 @@
 #include <android/native_window.h>
 #include <android_native_app_glue.h>
 #include <EGL/egl.h>
+#include <EGL/eglext.h>
 #include <GLES3/gl3.h>
 #include <glm/gtc/matrix_transform.hpp>
 #include <algorithm>
