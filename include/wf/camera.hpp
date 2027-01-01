@@ -8,6 +8,7 @@ public:
   void update(GLFWwindow* window, float dt);
   glm::mat4 view() const;
   glm::vec3 position() const { return position_; }
+  glm::vec3 target() const { return target_; }
 private:
   glm::vec3 target_{0.0f, 1.0f, 0.0f};
   glm::vec3 position_{0.0f, 4.0f, 9.0f};
