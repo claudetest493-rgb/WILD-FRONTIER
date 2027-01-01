@@ -30,6 +30,7 @@ int main() {
     glfwPollEvents();
     if(glfwGetKey(window,GLFW_KEY_ESCAPE)==GLFW_PRESS) glfwSetWindowShouldClose(window,1);
     player.update(window,dt,camera.yawRadians());
+    world.updateObjectives(player.position());
     camera.update(window,dt,player.position()+glm::vec3(0.0f,1.45f,0.0f));
     int width,height; glfwGetFramebufferSize(window,&width,&height);
     if(width>0&&height>0) {
@@ -42,7 +43,8 @@ int main() {
     ++fpsFrames;
     if(now-fpsWindow>=0.5) {
       const int fps=static_cast<int>(fpsFrames/(now-fpsWindow));
-      const std::string title="WILD FRONTIER  |  "+std::to_string(fps)+" FPS";
+      const std::string objective=world.missionComplete()?"MISSION COMPLETE":"SHARDS "+std::to_string(world.collectedShards())+"/3";
+      const std::string title="WILD FRONTIER  |  "+objective+"  |  "+std::to_string(fps)+" FPS";
       glfwSetWindowTitle(window,title.c_str()); fpsFrames=0; fpsWindow=now;
     }
   }
