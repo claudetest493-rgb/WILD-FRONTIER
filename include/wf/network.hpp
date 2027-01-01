@@ -19,7 +19,7 @@ private:
   Impl* impl_=nullptr;
   bool connected_=false;
   std::uint32_t playerId_=0;
-  float sendTimer_=0.0f;
+  float sendTimer_=0.0f;\n  float responseTimer_=0.0f;
   std::vector<RemotePlayer> remote_;
 };
 }
