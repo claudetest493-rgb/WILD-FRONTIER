@@ -31,7 +31,7 @@ int main() {
     if(width>0&&height>0) {
       glm::mat4 projection=glm::perspective(glm::radians(65.0f),static_cast<float>(width)/height,0.1f,450.0f);
       renderer.begin(width,height,projection*camera.view());
-      world.render(renderer,camera.position(),elapsed);
+      world.render(renderer,camera.target(),elapsed);
       renderer.end();
     }
     glfwSwapBuffers(window);
