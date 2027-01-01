@@ -134,7 +134,7 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
   for(int count=0;count<8;++count) {
     const int n=static_cast<int>(recvfrom(impl_->socketHandle,packet,sizeof(packet)-1,0,nullptr,nullptr));
     if(n<=0) break;
-    packet[n]='\\0';
+    packet[n]='\0';
     const std::string msg(packet);
     if(msg.rfind("WELCOME ",0)==0) {
       const auto id=static_cast<std::uint32_t>(std::strtoul(msg.c_str()+8,nullptr,10));
