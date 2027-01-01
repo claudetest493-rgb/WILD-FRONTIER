@@ -33,7 +33,7 @@ void World::render(Renderer&r,const glm::vec3& player,float clock) const {
     float z=i*1.4f, x=std::sin(z*0.035f)*8.0f;
     glm::vec3 a(x-1.9f,terrainHeight(x,z)+0.035f,z),b(x+1.9f,terrainHeight(x,z)+0.035f,z);
     glm::vec3 c(x+1.9f,terrainHeight(x,z+1.4f)+0.035f,z+1.4f),d(x-1.9f,terrainHeight(x,z+1.4f)+0.035f,z+1.4f);
-    r.triangle(a,b,c,{0.12f,0.48f,0.68f}); r.triangle(a,c,d,{0.10f,0.42f,0.62f});
+    r.triangle(a,c,b,{0.12f,0.48f,0.68f}); r.triangle(a,d,c,{0.10f,0.42f,0.62f});
   }
   // Player avatar: simple readable low-poly explorer silhouette.
   float py=terrainHeight(player.x,player.z);
