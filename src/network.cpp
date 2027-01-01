@@ -56,12 +56,13 @@ bool NetworkClient::connectTo(const std::string& host,int port) {
 #endif
   impl_->valid=true;
   const char join[]="JOIN";sendto(impl_->socketHandle,join,sizeof(join)-1,0,reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server));
-  connected_=true;return true;
+  return true;
 }
 void NetworkClient::update(const glm::vec3& p,float dt) {
-  if(!connected_||!impl_->valid)return;
+  if(!impl_->valid)return;
   sendTimer_+=dt;
-  if(sendTimer_>=0.05f) {
+  if(!connected_&&sendTimer_>=1.0f) { const char join[]="JOIN"; sendto(impl_->socketHandle,join,sizeof(join)-1,0,reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server)); sendTimer_=0.0f; }
+  if(connected_&&sendTimer_>=0.05f) {
     sendTimer_=0.0f;char packet[128];
     std::snprintf(packet,sizeof(packet),"MOVE %.3f %.3f %.3f",p.x,p.y,p.z);
     sendto(impl_->socketHandle,packet,static_cast<int>(std::strlen(packet)),0,reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server));
@@ -70,7 +71,7 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
   for(int count=0;count<8;++count) {
     const int n=static_cast<int>(recvfrom(impl_->socketHandle,packet,sizeof(packet)-1,0,nullptr,nullptr));
     if(n<=0)break;packet[n]='\0';std::string msg(packet);
-    if(msg.rfind("WELCOME ",0)==0){playerId_=static_cast<std::uint32_t>(std::strtoul(msg.c_str()+8,nullptr,10));continue;}
+    if(msg.rfind("WELCOME ",0)==0){playerId_=static_cast<std::uint32_t>(std::strtoul(msg.c_str()+8,nullptr,10));connected_=playerId_!=0;continue;}
     if(msg.rfind("STATE",0)==0) {
       remote_.clear();std::istringstream stream(msg.substr(6));std::string item;
       while(stream>>item){unsigned id=0;float x=0,y=0,z=0;if(std::sscanf(item.c_str(),"%u,%f,%f,%f",&id,&x,&y,&z)==4&&id!=playerId_)remote_.push_back({id,{x,y,z}});}
