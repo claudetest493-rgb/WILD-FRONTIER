@@ -32,6 +32,15 @@ try:
     except socket.timeout:
         pass
 
+    # Numeric prefixes followed by junk must not be accepted as valid coordinates.
+    clients[0].sendto(b"MOVE 1 2 3garbage", ("127.0.0.1", PORT))
+    clients[1].settimeout(0.2)
+    try:
+        clients[1].recvfrom(2048)
+        raise AssertionError("server accepted trailing garbage in movement packet")
+    except socket.timeout:
+        pass
+
     clients[0].sendto(b"MOVE 12.5 1.0 -7.25", ("127.0.0.1", PORT))
     clients[1].settimeout(1.0)
     snapshot, _ = clients[1].recvfrom(2048)
