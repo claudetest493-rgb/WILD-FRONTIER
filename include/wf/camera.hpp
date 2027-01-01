@@ -1,0 +1,18 @@
+#pragma once
+#include <glm/glm.hpp>
+#include <GLFW/glfw3.h>
+
+namespace wf {
+class Camera {
+public:
+  void update(GLFWwindow* window, float dt);
+  glm::mat4 view() const;
+  glm::vec3 position() const { return position_; }
+private:
+  glm::vec3 target_{0.0f, 1.0f, 0.0f};
+  glm::vec3 position_{0.0f, 4.0f, 9.0f};
+  float yaw_ = -90.0f, pitch_ = -18.0f, distance_ = 8.0f;
+  double lastX_ = 0.0, lastY_ = 0.0;
+  bool mouseReady_ = false;
+};
+}
