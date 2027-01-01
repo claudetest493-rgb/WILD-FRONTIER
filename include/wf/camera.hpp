@@ -1,11 +1,12 @@
 #pragma once
 #include <glm/glm.hpp>
-#include <GLFW/glfw3.h>
+struct GLFWwindow;
 
 namespace wf {
 class Camera {
 public:
   void update(GLFWwindow* window, float dt, const glm::vec3& followTarget);
+  void updateOrbit(float deltaX,float deltaY,const glm::vec3& followTarget);
   float yawRadians() const { return glm::radians(yaw_); }
   glm::mat4 view() const;
   glm::vec3 position() const { return position_; }
