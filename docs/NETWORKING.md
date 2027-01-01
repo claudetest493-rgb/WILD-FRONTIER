@@ -16,7 +16,7 @@ The automated UDP integration test exercises capacity, overflow rejection, malfo
 This transport is a development prototype, not a secure or authoritative online game. It does not provide encrypted/authenticated sessions, server-authoritative physics or collision, lag compensation, anti-cheat, persistent accounts, internet deployment, or robust NAT traversal. A client can currently report arbitrary coordinates within broad numeric bounds. Do not expose this server directly to untrusted public traffic.
 
 ## Three-server matchmaking target
-The capacity policy in `src/matchmaking.cpp` models three server slots with 30 players each (90 total) and a FIFO wait queue. It is currently an in-process policy component only; it does not launch servers or allocate clients over the network.
+The capacity policy in `src/matchmaking.cpp` models three server slots with 30 players each (90 total) and a FIFO wait queue. When a seat is freed, it assigns the oldest queued token and exposes the concrete server ID and port through `takeAssigned()`. This remains an in-process policy component only; it does not launch servers or allocate clients over the network.
 
 The intended production topology is:
 1. A coordinator owns up to three healthy server instances.
