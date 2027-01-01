@@ -10,5 +10,9 @@ int main() {
   assert(!match.reserve(91) && match.queued()==1);
   assert(!match.reserve(91) && match.queued()==1);
   assert(match.release(5) && match.queued()==0);
+  const auto assigned=match.takeAssigned();
+  assert(assigned && assigned->playerToken==91);
+  assert(assigned->serverId==0 && assigned->port==28000);
+  assert(!match.takeAssigned());
   assert(!match.release(5000));
 }
