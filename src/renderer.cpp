@@ -3,6 +3,11 @@
 #include <cstddef>
 
 namespace wf {
+#ifdef __ANDROID__
+#define WF_SHADER_VERSION "#version 300 es\nprecision highp float;\n"
+#else
+#define WF_SHADER_VERSION "#version 330 core\n"
+#endif
 static GLuint compile(GLenum type,const char* source) {
   GLuint shader=glCreateShader(type); glShaderSource(shader,1,&source,nullptr); glCompileShader(shader);
   GLint ok=0; glGetShaderiv(shader,GL_COMPILE_STATUS,&ok);
@@ -10,7 +15,7 @@ static GLuint compile(GLenum type,const char* source) {
   return shader;
 }
 bool Renderer::initialize() {
-  const char* vs=R"(#version 330 core
+  const char* vs=WF_SHADER_VERSION R"(
   layout(location=0) in vec3 aPosition; layout(location=1) in vec3 aColor;
   uniform mat4 uVP; out vec3 color; out vec3 worldPos;
   void main(){ worldPos=aPosition; color=aColor; gl_Position=uVP*vec4(aPosition,1.0); })";
@@ -37,7 +42,10 @@ bool Renderer::initialize() {
   glGenVertexArrays(1,&vao_); glGenBuffers(1,&vbo_); glBindVertexArray(vao_); glBindBuffer(GL_ARRAY_BUFFER,vbo_);
   glEnableVertexAttribArray(0); glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),(void*)offsetof(Vertex,position));
   glEnableVertexAttribArray(1); glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),(void*)offsetof(Vertex,color));
-  glEnable(GL_DEPTH_TEST); glEnable(GL_CULL_FACE); glCullFace(GL_BACK); glEnable(GL_MULTISAMPLE);
+  glEnable(GL_DEPTH_TEST); glEnable(GL_CULL_FACE); glCullFace(GL_BACK);
+#ifndef __ANDROID__
+  glEnable(GL_MULTISAMPLE);
+#endif
   return true;
 }
 void Renderer::begin(int width,int height,const glm::mat4& viewProjection,float timeOfDay) {
@@ -62,6 +70,20 @@ void Renderer::pyramid(const glm::vec3& base,float width,float height,const glm:
 }
 void Renderer::end() {
   if(!vertices_.empty()) { glBindVertexArray(vao_); glBindBuffer(GL_ARRAY_BUFFER,vbo_); glBufferData(GL_ARRAY_BUFFER,vertices_.size()*sizeof(Vertex),vertices_.data(),GL_STREAM_DRAW); glDrawArrays(GL_TRIANGLES,0,static_cast<GLsizei>(vertices_.size())); }
+}
+void Renderer::beginOverlay() {
+  vertices_.clear();
+  vp_=glm::mat4(1.0f);
+  glDisable(GL_DEPTH_TEST);
+  glDisable(GL_CULL_FACE);
+  glUseProgram(program_);
+  glUniformMatrix4fv(vpLocation_,1,GL_FALSE,&vp_[0][0]);
+  glUniform1f(timeLocation_,0.0f);
+}
+void Renderer::endOverlay() {
+  end();
+  glEnable(GL_DEPTH_TEST);
+  glEnable(GL_CULL_FACE);
 }
 Renderer::~Renderer(){ if(vbo_)glDeleteBuffers(1,&vbo_); if(vao_)glDeleteVertexArrays(1,&vao_); if(program_)glDeleteProgram(program_); }
 }
