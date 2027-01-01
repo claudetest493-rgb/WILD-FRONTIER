@@ -18,7 +18,7 @@ A C++20 third-person open-world game prototype built without a commercial game e
 ## Multiplayer transport prototype
 The repository includes a UDP dedicated-server executable and a desktop client transport:
 - A single server accepts up to 30 connected UDP endpoints.
-- Clients send movement updates and receive player-position snapshots.
+- Clients send movement updates and receive player-position snapshots; the server rejects non-finite coordinates and implausible large position jumps.
 - Explicit LEAVE packets free a slot; inactive peers expire after 15 seconds.
 - The client retries joining and marks its connection offline after a 4-second response timeout.
 - The integration test covers 30 seats, rejection of a 31st endpoint, invalid coordinate rejection, movement snapshots, and slot reuse.
