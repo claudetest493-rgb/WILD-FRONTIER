@@ -1,4 +1,5 @@
 #include "wf/camera.hpp"
+#include <GLFW/glfw3.h>
 #include <algorithm>
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
@@ -8,12 +9,18 @@ void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget)
   (void)dt;
   double x, y; glfwGetCursorPos(window, &x, &y);
   if (!mouseReady_) { lastX_=x; lastY_=y; mouseReady_=true; }
+  float dx=0.0f,dy=0.0f;
   if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT)==GLFW_PRESS) {
-    yaw_ += static_cast<float>(x-lastX_)*0.16f;
-    pitch_ -= static_cast<float>(y-lastY_)*0.13f;
-    pitch_=std::clamp(pitch_,-55.0f,8.0f);
+    dx=static_cast<float>(x-lastX_);
+    dy=static_cast<float>(y-lastY_);
   }
   lastX_=x; lastY_=y;
+  updateOrbit(dx,dy,followTarget);
+}
+void Camera::updateOrbit(float deltaX,float deltaY,const glm::vec3& followTarget) {
+  yaw_ += deltaX*0.16f;
+  pitch_ -= deltaY*0.13f;
+  pitch_=std::clamp(pitch_,-55.0f,8.0f);
   target_=followTarget;
   const float p=glm::radians(pitch_);
   const float yaw=glm::radians(yaw_);
