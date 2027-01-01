@@ -29,7 +29,7 @@ jobs:
       - name: Capture Linux gameplay screenshot
         if: runner.os == 'Linux'
         run: |
-          xvfb-run -a sh -c 'LIBGL_ALWAYS_SOFTWARE=1 ./build/WildFrontier & pid=$!; sleep 5; import -window root wild-frontier.png; kill $pid || true'
+          xvfb-run -a sh -c 'LIBGL_ALWAYS_SOFTWARE=1 ./build/WildFrontier & pid=$!; sleep 5; import -window root wild-frontier-full.png; convert wild-frontier-full.png -crop 1280x720+0+0 +repage wild-frontier.png; rm wild-frontier-full.png; kill $pid || true'
       - name: Upload gameplay screenshot
         if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
