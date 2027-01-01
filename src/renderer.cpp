@@ -1,5 +1,6 @@
 #include "wf/renderer.hpp"
 #include <iostream>
+#include <cstddef>
 
 namespace wf {
 static GLuint compile(GLenum type,const char* source) {
