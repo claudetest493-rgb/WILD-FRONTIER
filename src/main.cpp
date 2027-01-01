@@ -1,6 +1,7 @@
 #include "wf/camera.hpp"
 #include "wf/renderer.hpp"
 #include "wf/world.hpp"
+#include "wf/player.hpp"
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
@@ -19,19 +20,20 @@ int main() {
   if(!gladLoadGL(glfwGetProcAddress)) { std::cerr<<"OpenGL loader failed\n"; return 1; }
   wf::Renderer renderer;
   if(!renderer.initialize()) { std::cerr<<"Renderer initialization failed\n"; return 1; }
-  wf::Camera camera; wf::World world;
+  wf::Camera camera; wf::World world; wf::Player player;
   double previous=glfwGetTime(); float elapsed=0.0f;
   while(!glfwWindowShouldClose(window)) {
     const double now=glfwGetTime();
     const float dt=std::clamp(static_cast<float>(now-previous),0.0f,0.05f); previous=now; elapsed+=dt;
     glfwPollEvents();
     if(glfwGetKey(window,GLFW_KEY_ESCAPE)==GLFW_PRESS) glfwSetWindowShouldClose(window,1);
-    camera.update(window,dt);
+    player.update(window,dt,camera.yawRadians());
+    camera.update(window,dt,player.position()+glm::vec3(0.0f,1.45f,0.0f));
     int width,height; glfwGetFramebufferSize(window,&width,&height);
     if(width>0&&height>0) {
       glm::mat4 projection=glm::perspective(glm::radians(65.0f),static_cast<float>(width)/height,0.1f,450.0f);
       renderer.begin(width,height,projection*camera.view());
-      world.render(renderer,camera.target(),elapsed);
+      world.render(renderer,player.position(),elapsed);
       renderer.end();
     }
     glfwSwapBuffers(window);
