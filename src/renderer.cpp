@@ -16,13 +16,15 @@ bool Renderer::initialize() {
   void main(){ worldPos=aPosition; color=aColor; gl_Position=uVP*vec4(aPosition,1.0); })";
   const char* fs=R"(#version 330 core
   in vec3 color; in vec3 worldPos; out vec4 FragColor;
+  uniform float uTime;
   void main(){
-    vec3 lightDir=normalize(vec3(-0.45,0.85,-0.3));
+    float daylight=0.25+0.75*(0.5+0.5*sin(uTime*0.025-1.5708));
+    vec3 lightDir=normalize(vec3(-0.45,0.35+0.75*daylight,-0.3));
     float diffuse=max(dot(normalize(cross(dFdx(worldPos),dFdy(worldPos))),lightDir),0.0);
-    float lighting=0.48+diffuse*0.58;
+    float lighting=0.20+daylight*0.32+diffuse*(0.25+0.42*daylight);
     vec3 lit=color*lighting;
     float fog=clamp((length(worldPos)-35.0)/180.0,0.0,0.72);
-    vec3 sky=vec3(0.48,0.68,0.82);
+    vec3 sky=mix(vec3(0.035,0.055,0.11),vec3(0.48,0.68,0.82),daylight);
     FragColor=vec4(mix(lit,sky,fog),1.0);
   })";
   GLuint v=compile(GL_VERTEX_SHADER,vs), f=compile(GL_FRAGMENT_SHADER,fs);
@@ -31,15 +33,16 @@ bool Renderer::initialize() {
   glDeleteShader(v); glDeleteShader(f);
   GLint ok=0; glGetProgramiv(program_,GL_LINK_STATUS,&ok); if(!ok) return false;
   vpLocation_=glGetUniformLocation(program_,"uVP");
+  timeLocation_=glGetUniformLocation(program_,"uTime");
   glGenVertexArrays(1,&vao_); glGenBuffers(1,&vbo_); glBindVertexArray(vao_); glBindBuffer(GL_ARRAY_BUFFER,vbo_);
   glEnableVertexAttribArray(0); glVertexAttribPointer(0,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),(void*)offsetof(Vertex,position));
   glEnableVertexAttribArray(1); glVertexAttribPointer(1,3,GL_FLOAT,GL_FALSE,sizeof(Vertex),(void*)offsetof(Vertex,color));
   glEnable(GL_DEPTH_TEST); glEnable(GL_CULL_FACE); glCullFace(GL_BACK); glEnable(GL_MULTISAMPLE);
   return true;
 }
-void Renderer::begin(int width,int height,const glm::mat4& viewProjection) {
+void Renderer::begin(int width,int height,const glm::mat4& viewProjection,float timeOfDay) {
   glViewport(0,0,width,height); glClearColor(0.48f,0.68f,0.82f,1.0f); glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
-  vp_=viewProjection; vertices_.clear(); glUseProgram(program_); glUniformMatrix4fv(vpLocation_,1,GL_FALSE,&vp_[0][0]);
+  vp_=viewProjection; vertices_.clear(); glUseProgram(program_); glUniformMatrix4fv(vpLocation_,1,GL_FALSE,&vp_[0][0]); glUniform1f(timeLocation_,timeOfDay);
 }
 void Renderer::triangle(const glm::vec3&a,const glm::vec3&b,const glm::vec3&c,const glm::vec3&color) {
   vertices_.push_back({a,color}); vertices_.push_back({b,color}); vertices_.push_back({c,color});
