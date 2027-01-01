@@ -5,6 +5,7 @@
 
 namespace wf {
 void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget) {
+  (void)dt;
   double x, y; glfwGetCursorPos(window, &x, &y);
   if (!mouseReady_) { lastX_=x; lastY_=y; mouseReady_=true; }
   if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT)==GLFW_PRESS) {
@@ -15,6 +16,7 @@ void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget)
   lastX_=x; lastY_=y;
   target_=followTarget;
   const float p=glm::radians(pitch_);
+  const float yaw=glm::radians(yaw_);
   glm::vec3 offset(std::cos(p)*std::cos(yaw),-std::sin(p),std::cos(p)*std::sin(yaw));
   position_=target_-offset*distance_+glm::vec3(0,1.6f,0);
 
