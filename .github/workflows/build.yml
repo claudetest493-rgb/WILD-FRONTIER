@@ -36,9 +36,21 @@ jobs:
         with:
           name: WildFrontier-Screenshot
           path: wild-frontier.png
+      - name: Upload dedicated server (Linux)
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WildFrontier-Server-Linux
+          path: build/WildFrontierServer
       - name: Upload Windows executable
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
         with:
           name: WildFrontier-Windows
           path: build/Release/WildFrontier.exe
+      - name: Upload dedicated server (Windows)
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WildFrontier-Server-Windows
+          path: build/Release/WildFrontierServer.exe
