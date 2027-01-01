@@ -10,5 +10,6 @@ private:
   glm::vec3 position_{0.0f,0.0f,0.0f};
   float verticalVelocity_=0.0f;
   bool grounded_=true;
+  bool jumpWasDown_=false;
 };
 }
