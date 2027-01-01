@@ -102,6 +102,7 @@ bool NetworkClient::connectTo(const std::string& host,int port) {
          reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server));
   sendTimer_=0.0f;
   responseTimer_=0.0f;
+  serverFull_=false;
   return true;
 }
 
@@ -116,7 +117,7 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
     remote_.clear();
     sendTimer_=1.0f;
   }
-  if(!connected_&&sendTimer_>=1.0f) {
+  if(!connected_&&!serverFull_&&sendTimer_>=1.0f) {
     const char join[]="JOIN";
     sendto(impl_->socketHandle,join,sizeof(join)-1,0,
            reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server));
@@ -140,11 +141,19 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
     if(n<=0) break;
     packet[n]='\0';
     const std::string msg(packet);
+    if(msg=="FULL") {
+      connected_=false;
+      playerId_=0;
+      serverFull_=true;
+      responseTimer_=0.0f;
+      continue;
+    }
     if(msg.rfind("WELCOME ",0)==0) {
       const auto id=static_cast<std::uint32_t>(std::strtoul(msg.c_str()+8,nullptr,10));
       if(id!=0) {
         playerId_=id;
         connected_=true;
+        serverFull_=false;
         responseTimer_=0.0f;
         sendTimer_=0.05f;
       }
