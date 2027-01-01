@@ -19,7 +19,7 @@ bool Renderer::initialize() {
   layout(location=0) in vec3 aPosition; layout(location=1) in vec3 aColor;
   uniform mat4 uVP; out vec3 color; out vec3 worldPos;
   void main(){ worldPos=aPosition; color=aColor; gl_Position=uVP*vec4(aPosition,1.0); })";
-  const char* fs=R"(#version 330 core
+  const char* fs=WF_SHADER_VERSION R"(
   in vec3 color; in vec3 worldPos; out vec4 FragColor;
   uniform float uTime;
   void main(){
