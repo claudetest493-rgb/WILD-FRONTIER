@@ -1,32 +1,36 @@
 # WILD FRONTIER
 
-A modern third-person open-world prototype written in C++ (no off-the-shelf game engine).
+A C++20 third-person open-world prototype built without a commercial game engine.
 
-## Current scope
-- C++20 application shell with a procedural outdoor scene and third-person camera.
-- Keyboard/mouse controls on desktop; the renderer and input layer are isolated for a future Android input adapter.
-- Dedicated multiplayer server and matchmaking are planned as separate targets.
-- Target: 60 FPS with adaptive quality; this is a performance goal, not a guarantee until tested on target hardware.
+## Implemented prototype
+- OpenGL 3.3 renderer with depth testing, back-face culling, fog, and batched triangle submission.
+- Procedurally generated rolling terrain that streams around the player as they travel.
+- Forest, river surface animation, third-person explorer avatar, jump/gravity, walk and sprint.
+- Live FPS counter in the desktop window title.
+- CMake build and automated matchmaking-capacity unit tests.
+
+## Desktop controls
+- **WASD** — move relative to camera direction.
+- **Hold right mouse button and move mouse** — orbit camera.
+- **Shift** — sprint.
+- **Space** — jump.
+- **Escape** — quit.
 
 ## Build
-Requirements: CMake 3.24+, a C++20 compiler, OpenGL 3.3-capable GPU, and internet access for CMake FetchContent dependencies.
+Requirements: CMake 3.24+, C++20 compiler, OpenGL 3.3-capable graphics driver, Python 3 with Jinja2, and internet access for CMake FetchContent dependencies.
 
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
+ctest --test-dir build --output-on-failure
 ```
 
 Run `WildFrontier` from the build output directory.
 
-## Controls
-- WASD: move
-- Mouse: orbit camera
-- Shift: sprint
-- Space: jump
-- Escape: quit
+## Multiplayer capacity prototype
+The matchmaking policy currently models up to three server slots, each capped at 30 player reservations. It assigns a new slot when the previous active slots are full and queues additional reservations after 90. This is **not yet online multiplayer**: there is no network transport, authentication, dedicated authoritative game-server process, deployment, or client connection flow.
 
-## Multiplayer design target
-Three server instances maximum, 30 concurrent players per instance. Matchmaking allocates a player to an available instance and provisions the next instance only when the current one reaches capacity. The current commit is the rendering/application foundation; it does **not** claim online multiplayer is implemented yet.
+## Platform and release status
+The current app uses desktop GLFW and OpenGL 3.3. Android input/rendering integration and APK packaging are not implemented. A Windows EXE artifact is produced only after the Windows CI build succeeds. The 60 FPS figure is a target, not a verified guarantee; benchmark on target hardware before making that claim.
 
-## Status
-Early source foundation. No APK/EXE release has been built or validated yet.
+This is an in-progress prototype, not a final game release.
