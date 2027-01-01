@@ -96,7 +96,7 @@ int main(int argc,char**argv) {
     const int n=static_cast<int>(recvfrom(sock,packet,sizeof(packet)-1,0,
       reinterpret_cast<sockaddr*>(&from),&fromLen));
     if(n<=0) continue;
-    packet[n]='\\0';
+    packet[n]='\0';
     const std::string msg(packet);
     auto it=std::find_if(peers.begin(),peers.end(),[&](const Peer& p){
       return sameAddress(p.address,from);
