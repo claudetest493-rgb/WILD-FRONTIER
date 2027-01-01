@@ -1,10 +1,13 @@
 #include "wf/player.hpp"
 #include "wf/world.hpp"
+#ifndef __ANDROID__
 #include <GLFW/glfw3.h>
+#endif
 #include <glm/gtc/constants.hpp>
 #include <algorithm>
 #include <cmath>
 namespace wf {
+#ifndef __ANDROID__
 void Player::update(GLFWwindow* window,float dt,float cameraYaw) {
   InputState input;
   input.moveY=(glfwGetKey(window,GLFW_KEY_W)==GLFW_PRESS?1.0f:0.0f)-(glfwGetKey(window,GLFW_KEY_S)==GLFW_PRESS?1.0f:0.0f);
@@ -13,6 +16,7 @@ void Player::update(GLFWwindow* window,float dt,float cameraYaw) {
   input.jump=glfwGetKey(window,GLFW_KEY_SPACE)==GLFW_PRESS;
   update(input,dt,cameraYaw);
 }
+#endif
 void Player::update(const InputState& input,float dt,float cameraYaw) {
   dt=std::clamp(dt,0.0f,0.05f);
   glm::vec3 forward(std::cos(cameraYaw),0.0f,std::sin(cameraYaw));
