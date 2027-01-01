@@ -31,6 +31,7 @@ struct Peer {
   sockaddr_in address{};
   std::uint32_t id=0;
   float x=0,y=0,z=0;
+  bool hasPosition=false;
   Clock::time_point lastSeen=Clock::now();
 };
 bool sameAddress(const sockaddr_in& a,const sockaddr_in& b) {
