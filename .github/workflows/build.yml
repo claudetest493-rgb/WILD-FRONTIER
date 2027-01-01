@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
+        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xvfb imagemagick
       - name: Install Glad generator dependency
         run: python -m pip install jinja2
       - name: Configure
@@ -26,6 +26,16 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Capture Linux gameplay screenshot
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a sh -c 'LIBGL_ALWAYS_SOFTWARE=1 ./build/WildFrontier & pid=$!; sleep 5; import -window root wild-frontier.png; kill $pid || true'
+      - name: Upload gameplay screenshot
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WildFrontier-Screenshot
+          path: wild-frontier.png
       - name: Upload Windows executable
         if: runner.os == 'Windows'
         uses: actions/upload-artifact@v4
