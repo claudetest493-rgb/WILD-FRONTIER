@@ -1,6 +1,9 @@
 #include "wf/network.hpp"
 #include <cstdio>
 #include <cstdlib>
+#ifndef _WIN32
+#include <fcntl.h>
+#endif
 #include <cstring>
 #include <sstream>
 #ifdef _WIN32
