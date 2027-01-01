@@ -38,6 +38,15 @@ try:
     assert snapshot.startswith(b"STATE "), snapshot
     assert b"12.500" in snapshot and b"-7.250" in snapshot, snapshot
 
+    # A connected peer cannot teleport thousands of units in one update.
+    clients[0].sendto(b"MOVE 9000 1 9000", ("127.0.0.1", PORT))
+    clients[1].settimeout(0.2)
+    try:
+        clients[1].recvfrom(2048)
+        raise AssertionError("server broadcast an implausible movement jump")
+    except socket.timeout:
+        pass
+
     # A clean LEAVE must release capacity immediately.
     clients[0].sendto(b"LEAVE", ("127.0.0.1", PORT))
     time.sleep(0.1)
