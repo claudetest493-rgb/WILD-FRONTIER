@@ -15,10 +15,13 @@ FetchContent_Declare(glad GIT_REPOSITORY https://github.com/Dav1dde/glad.git GIT
 FetchContent_MakeAvailable(glad)
 glad_add_library(glad_gl_core_33 REPRODUCIBLE API gl:core=3.3)
 
+FetchContent_Declare(glm GIT_REPOSITORY https://github.com/g-truc/glm.git GIT_TAG 1.0.1 GIT_SHALLOW TRUE)
+FetchContent_MakeAvailable(glm)
+
 find_package(OpenGL REQUIRED)
 add_executable(WildFrontier src/main.cpp src/renderer.cpp src/world.cpp src/camera.cpp)
 target_include_directories(WildFrontier PRIVATE include)
-target_link_libraries(WildFrontier PRIVATE glfw glad_gl_core_33 OpenGL::GL)
+target_link_libraries(WildFrontier PRIVATE glfw glad_gl_core_33 glm::glm OpenGL::GL)
 target_compile_definitions(WildFrontier PRIVATE GLFW_INCLUDE_NONE)
 if(MSVC)
   target_compile_options(WildFrontier PRIVATE /W4 /permissive-)
