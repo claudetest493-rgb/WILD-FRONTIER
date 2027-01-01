@@ -23,10 +23,18 @@ add_executable(WildFrontier src/main.cpp src/renderer.cpp src/world.cpp src/came
 target_include_directories(WildFrontier PRIVATE include)
 target_link_libraries(WildFrontier PRIVATE glfw glad_gl_core_33 glm::glm OpenGL::GL)
 target_compile_definitions(WildFrontier PRIVATE GLFW_INCLUDE_NONE)
+
+add_executable(WildFrontierServer src/server_main.cpp)
+if(WIN32)
+  target_link_libraries(WildFrontierServer PRIVATE ws2_32)
+endif()
+
 if(MSVC)
   target_compile_options(WildFrontier PRIVATE /W4 /permissive-)
+  target_compile_options(WildFrontierServer PRIVATE /W4 /permissive-)
 else()
   target_compile_options(WildFrontier PRIVATE -Wall -Wextra -Wpedantic)
+  target_compile_options(WildFrontierServer PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 include(CTest)
