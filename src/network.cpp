@@ -122,7 +122,11 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
            reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server));
     sendTimer_=0.0f;
   }
-  for(auto& player:remote_) {\n    const float blend=1.0f-std::exp(-12.0f*dt);\n    player.position+= (player.targetPosition-player.position)*blend;\n  }\n  if(connected_&&sendTimer_>=0.05f) {
+  for(auto& player:remote_) {
+    const float blend=1.0f-std::exp(-12.0f*dt);
+    player.position+= (player.targetPosition-player.position)*blend;
+  }
+  if(connected_&&sendTimer_>=0.05f) {
     sendTimer_=0.0f;
     char outgoing[128];
     std::snprintf(outgoing,sizeof(outgoing),"MOVE %.3f %.3f %.3f",p.x,p.y,p.z);
