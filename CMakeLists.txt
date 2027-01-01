@@ -18,7 +18,7 @@ set(WF_GAME_SOURCES
 )
 
 if(ANDROID)
-  set(NATIVE_APP_GLUE ${ANDROID_NDK}/sources/android/native_app_glue)
+  set(NATIVE_APP_GLUE ${CMAKE_ANDROID_NDK}/sources/android/native_app_glue)
   add_library(native_app_glue STATIC ${NATIVE_APP_GLUE}/android_native_app_glue.c)
   target_include_directories(native_app_glue PUBLIC ${NATIVE_APP_GLUE})
   add_library(WildFrontier SHARED src/android_main.cpp ${WF_GAME_SOURCES})
