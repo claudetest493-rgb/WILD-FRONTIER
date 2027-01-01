@@ -16,7 +16,9 @@ void Player::update(GLFWwindow* window,float dt,float cameraYaw) {
     const float speed=glfwGetKey(window,GLFW_KEY_LEFT_SHIFT)==GLFW_PRESS?8.0f:4.5f;
     position_+=direction*speed*dt;
   }
-  if(grounded_&&glfwGetKey(window,GLFW_KEY_SPACE)==GLFW_PRESS) { verticalVelocity_=7.0f; grounded_=false; }
+  const bool jumpDown=glfwGetKey(window,GLFW_KEY_SPACE)==GLFW_PRESS;
+  if(grounded_&&jumpDown&&!jumpWasDown_) { verticalVelocity_=7.0f; grounded_=false; }
+  jumpWasDown_=jumpDown;
   verticalVelocity_-=19.0f*dt;
   position_.y+=verticalVelocity_*dt;
   const float floor=World::terrainHeight(position_.x,position_.z);
