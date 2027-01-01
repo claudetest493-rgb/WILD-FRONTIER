@@ -1,10 +1,13 @@
 #include "wf/camera.hpp"
+#ifndef __ANDROID__
 #include <GLFW/glfw3.h>
+#endif
 #include <algorithm>
 #include <cmath>
 #include <glm/gtc/matrix_transform.hpp>
 
 namespace wf {
+#ifndef __ANDROID__
 void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget) {
   (void)dt;
   double x, y; glfwGetCursorPos(window, &x, &y);
@@ -17,6 +20,7 @@ void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget)
   lastX_=x; lastY_=y;
   updateOrbit(dx,dy,followTarget);
 }
+#endif
 void Camera::update(const InputState& input,const glm::vec3& followTarget) {
   updateOrbit(input.lookX,input.lookY,followTarget);
 }
