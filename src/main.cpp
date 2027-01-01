@@ -2,6 +2,8 @@
 #include "wf/renderer.hpp"
 #include "wf/world.hpp"
 #include "wf/player.hpp"
+#include "wf/network.hpp"
+#include <cstdlib>
 #include <glad/gl.h>
 #include <GLFW/glfw3.h>
 #include <algorithm>
@@ -22,7 +24,8 @@ int main() {
   if(!gladLoadGL(glfwGetProcAddress)) { std::cerr<<"OpenGL loader failed\n"; return 1; }
   wf::Renderer renderer;
   if(!renderer.initialize()) { std::cerr<<"Renderer initialization failed\n"; return 1; }
-  wf::Camera camera; wf::World world; wf::Player player;
+  wf::Camera camera; wf::World world; wf::Player player; wf::NetworkClient network;
+  if(const char* host=std::getenv("WILDFRONTIER_SERVER")) { if(network.connectTo(host)) std::cout<<"Connecting to multiplayer server: "<<host<<"\\n"; }
   double previous=glfwGetTime(); double fpsWindow=previous; int fpsFrames=0; float elapsed=0.0f;
   while(!glfwWindowShouldClose(window)) {
     const double now=glfwGetTime();
@@ -30,6 +33,7 @@ int main() {
     glfwPollEvents();
     if(glfwGetKey(window,GLFW_KEY_ESCAPE)==GLFW_PRESS) glfwSetWindowShouldClose(window,1);
     player.update(window,dt,camera.yawRadians());
+    network.update(player.position(),dt);
     world.updateObjectives(player.position());
     camera.update(window,dt,player.position()+glm::vec3(0.0f,1.45f,0.0f));
     int width,height; glfwGetFramebufferSize(window,&width,&height);
@@ -37,6 +41,11 @@ int main() {
       glm::mat4 projection=glm::perspective(glm::radians(65.0f),static_cast<float>(width)/height,0.1f,450.0f);
       renderer.begin(width,height,projection*camera.view(),elapsed);
       world.render(renderer,player.position(),elapsed);
+      for(const auto& remote:network.remotePlayers()) {
+        const auto p=remote.position;
+        renderer.box({p.x,p.y+1.0f,p.z},{0.62f,1.05f,0.38f},{0.12f,0.35f,0.82f});
+        renderer.box({p.x,p.y+1.72f,p.z},{0.48f,0.48f,0.45f},{0.82f,0.68f,0.52f});
+      }
       renderer.end();
     }
     glfwSwapBuffers(window);
@@ -44,7 +53,8 @@ int main() {
     if(now-fpsWindow>=0.5) {
       const int fps=static_cast<int>(fpsFrames/(now-fpsWindow));
       const std::string objective=world.missionComplete()?"MISSION COMPLETE":"SHARDS "+std::to_string(world.collectedShards())+"/3";
-      const std::string title="WILD FRONTIER  |  "+objective+"  |  "+std::to_string(fps)+" FPS";
+      const std::string online=network.connected()?"ONLINE":"OFFLINE";
+      const std::string title="WILD FRONTIER  |  "+online+"  |  "+objective+"  |  "+std::to_string(fps)+" FPS";
       glfwSetWindowTitle(window,title.c_str()); fpsFrames=0; fpsWindow=now;
     }
   }
