@@ -122,7 +122,7 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
            reinterpret_cast<sockaddr*>(&impl_->server),sizeof(impl_->server));
     sendTimer_=0.0f;
   }
-  if(connected_&&sendTimer_>=0.05f) {
+  for(auto& player:remote_) {\n    const float blend=1.0f-std::exp(-12.0f*dt);\n    player.position+= (player.targetPosition-player.position)*blend;\n  }\n  if(connected_&&sendTimer_>=0.05f) {
     sendTimer_=0.0f;
     char outgoing[128];
     std::snprintf(outgoing,sizeof(outgoing),"MOVE %.3f %.3f %.3f",p.x,p.y,p.z);
@@ -148,7 +148,7 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
     }
     if(msg.rfind("STATE",0)==0) {
       responseTimer_=0.0f;
-      remote_.clear();
+      std::vector<RemotePlayer> updated;
       std::istringstream stream(msg.substr(6));
       std::string item;
       while(stream>>item) {
@@ -156,9 +156,14 @@ void NetworkClient::update(const glm::vec3& p,float dt) {
         float x=0,y=0,z=0;
         if(std::sscanf(item.c_str(),"%u,%f,%f,%f",&id,&x,&y,&z)==4&&
            id!=playerId_&&id!=0&&std::isfinite(x)&&std::isfinite(y)&&std::isfinite(z)) {
-          remote_.push_back({id,{x,y,z}});
+          const glm::vec3 target{x,y,z};
+          const auto previous=std::find_if(remote_.begin(),remote_.end(),
+            [id](const RemotePlayer& player){return player.id==id;});
+          if(previous==remote_.end()) updated.push_back({id,target,target});
+          else updated.push_back({id,previous->position,target});
         }
       }
+      remote_=std::move(updated);
     }
   }
 }
