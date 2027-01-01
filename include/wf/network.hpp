@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 namespace wf {
-struct RemotePlayer { std::uint32_t id=0; glm::vec3 position{0.0f}; };
+struct RemotePlayer { std::uint32_t id=0; glm::vec3 position{0.0f}; glm::vec3 targetPosition{0.0f}; };
 class NetworkClient {
 public:
   NetworkClient();
