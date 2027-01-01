@@ -9,6 +9,16 @@ float World::terrainHeight(float x,float z) {
   const float detail=std::sin(x*0.13f+std::cos(z*0.09f))*0.22f;
   return broad+ridge+detail;
 }
+void World::updateObjectives(const glm::vec3& player) {
+  for(std::size_t i=0;i<shards_.size();++i) {
+    if(shardTaken_[i]) continue;
+    const glm::vec2 delta=glm::vec2(player.x,player.z)-shards_[i];
+    if(glm::dot(delta,delta)<2.6f*2.6f) {
+      shardTaken_[i]=true;
+      ++collected_;
+    }
+  }
+}
 void World::tree(Renderer&r,float x,float z,float scale) const {
   const float y=terrainHeight(x,z);
   r.box({x,y+1.15f*scale,z},{0.34f*scale,2.3f*scale,0.34f*scale},{0.31f,0.19f,0.10f});
@@ -30,7 +40,6 @@ void World::render(Renderer&r,const glm::vec3& player,float clock) const {
     if(std::abs(wx-player.x)<12.0f&&std::abs(wz-player.z)<12.0f) grass=glm::vec3(0.29f,0.49f,0.25f)*variation;
     r.triangle(a,c,b,grass); r.triangle(a,d,c,grass*0.96f);
   }
-  // Trees and scattered rocks are regenerated deterministically around the moving player.
   for(int x=centerX/8-9;x<=centerX/8+9;++x) for(int z=centerZ/8-9;z<=centerZ/8+9;++z) {
     const float seed=std::sin(x*127.1f+z*311.7f)*43758.5f;
     const float ox=(seed-std::floor(seed))*5.0f;
@@ -44,7 +53,13 @@ void World::render(Renderer&r,const glm::vec3& player,float clock) const {
       r.pyramid({rx,ry+0.66f,rz},0.82f,0.55f,{0.39f,0.40f,0.36f});
     }
   }
-  // River ribbon with subtle animated ripples.
+  for(std::size_t i=0;i<shards_.size();++i) if(!shardTaken_[i]) {
+    const float sx=shards_[i].x,sz=shards_[i].y,sy=terrainHeight(sx,sz);
+    const float bob=0.16f*std::sin(clock*2.4f+static_cast<float>(i));
+    r.box({sx,sy+0.42f+bob,sz},{0.42f,0.12f,0.42f},{0.12f,0.25f,0.34f});
+    r.pyramid({sx,sy+0.50f+bob,sz},0.72f,1.35f,{0.16f,0.78f,0.94f});
+    r.pyramid({sx,sy+0.50f+bob,sz},0.42f,0.92f,{0.58f,0.94f,1.0f});
+  }
   for(int i=-55;i<55;++i) {
     const float z=player.z+i*1.4f;
     const float x=std::sin(z*0.035f)*8.0f;
@@ -54,7 +69,6 @@ void World::render(Renderer&r,const glm::vec3& player,float clock) const {
     r.triangle(a+glm::vec3(0,ripple,0),c,b,{0.10f,0.43f,0.65f});
     r.triangle(a+glm::vec3(0,ripple,0),d,c,{0.08f,0.37f,0.59f});
   }
-  // Explorer with layered clothing, backpack, arms and boots.
   const float py=player.y;
   r.box({player.x,py+0.98f,player.z},{0.62f,1.05f,0.38f},{0.48f,0.25f,0.14f});
   r.box({player.x,py+1.05f,player.z+0.24f},{0.48f,0.62f,0.22f},{0.22f,0.18f,0.14f});
