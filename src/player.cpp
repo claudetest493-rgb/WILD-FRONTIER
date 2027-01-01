@@ -2,6 +2,7 @@
 #include "wf/world.hpp"
 #include <GLFW/glfw3.h>
 #include <glm/gtc/constants.hpp>
+#include <algorithm>
 #include <cmath>
 namespace wf {
 void Player::update(GLFWwindow* window,float dt,float cameraYaw) {
