@@ -21,7 +21,7 @@ bool Renderer::initialize() {
     float daylight=0.25+0.75*(0.5+0.5*sin(uTime*0.025-1.5708));
     vec3 lightDir=normalize(vec3(-0.45,0.35+0.75*daylight,-0.3));
     float diffuse=max(dot(normalize(cross(dFdx(worldPos),dFdy(worldPos))),lightDir),0.0);
-    float lighting=0.20+daylight*0.32+diffuse*(0.25+0.42*daylight);
+    float lighting=0.30+daylight*0.35+diffuse*(0.20+0.45*daylight);
     vec3 lit=color*lighting;
     float fog=clamp((length(worldPos)-35.0)/180.0,0.0,0.72);
     vec3 sky=mix(vec3(0.035,0.055,0.11),vec3(0.48,0.68,0.82),daylight);
