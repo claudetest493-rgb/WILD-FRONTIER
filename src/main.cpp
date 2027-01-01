@@ -6,6 +6,7 @@
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <iostream>
+#include <string>
 #include <glm/gtc/matrix_transform.hpp>
 
 int main() {
@@ -22,7 +23,7 @@ int main() {
   wf::Renderer renderer;
   if(!renderer.initialize()) { std::cerr<<"Renderer initialization failed\n"; return 1; }
   wf::Camera camera; wf::World world; wf::Player player;
-  double previous=glfwGetTime(); float elapsed=0.0f;
+  double previous=glfwGetTime(); double fpsWindow=previous; int fpsFrames=0; float elapsed=0.0f;
   while(!glfwWindowShouldClose(window)) {
     const double now=glfwGetTime();
     const float dt=std::clamp(static_cast<float>(now-previous),0.0f,0.05f); previous=now; elapsed+=dt;
@@ -38,6 +39,12 @@ int main() {
       renderer.end();
     }
     glfwSwapBuffers(window);
+    ++fpsFrames;
+    if(now-fpsWindow>=0.5) {
+      const int fps=static_cast<int>(fpsFrames/(now-fpsWindow));
+      const std::string title="WILD FRONTIER  |  "+std::to_string(fps)+" FPS";
+      glfwSetWindowTitle(window,title.c_str()); fpsFrames=0; fpsWindow=now;
+    }
   }
   glfwDestroyWindow(window); glfwTerminate(); return 0;
 }
