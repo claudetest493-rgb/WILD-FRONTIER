@@ -17,8 +17,8 @@ void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget)
   target_=followTarget;
   const float p=glm::radians(pitch_);
   const float yaw=glm::radians(yaw_);
-  glm::vec3 offset(std::cos(p)*std::cos(yaw),-std::sin(p),std::cos(p)*std::sin(yaw));
-  position_=target_-offset*distance_+glm::vec3(0,1.6f,0);
+  glm::vec3 offset(-std::cos(p)*std::cos(yaw),-std::sin(p),-std::cos(p)*std::sin(yaw));
+  position_=target_+offset*distance_;
 
 }
 glm::mat4 Camera::view() const { return glm::lookAt(position_,target_,glm::vec3(0,1,0)); }
