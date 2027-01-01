@@ -6,6 +6,7 @@
 #include <GLFW/glfw3.h>
 #include <algorithm>
 #include <iostream>
+#include <glm/gtc/matrix_transform.hpp>
 
 int main() {
   if(!glfwInit()) { std::cerr<<"GLFW initialization failed\n"; return 1; }
