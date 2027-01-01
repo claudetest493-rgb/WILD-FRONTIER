@@ -117,9 +117,18 @@ int main(int argc,char**argv) {
       float x=0,y=0,z=0;
       if(std::sscanf(msg.c_str()+5,"%f %f %f",&x,&y,&z)==3&&
          std::isfinite(x)&&std::isfinite(y)&&std::isfinite(z)) {
-        it->x=std::clamp(x,-100000.0f,100000.0f);
-        it->y=std::clamp(y,-100000.0f,100000.0f);
-        it->z=std::clamp(z,-100000.0f,100000.0f);
+        x=std::clamp(x,-100000.0f,100000.0f);
+        y=std::clamp(y,-100000.0f,100000.0f);
+        z=std::clamp(z,-100000.0f,100000.0f);
+        if(it->hasPosition) {
+          const float dx=x-it->x,dy=y-it->y,dz=z-it->z;
+          const float distanceSquared=dx*dx+dy*dy+dz*dz;
+          const float elapsed=std::chrono::duration<float>(now-it->lastSeen).count();
+          const float maxDistance=2.0f+18.0f*std::clamp(elapsed,0.0f,1.0f);
+          if(distanceSquared>maxDistance*maxDistance) continue;
+        }
+        it->x=x; it->y=y; it->z=z;
+        it->hasPosition=true;
         it->lastSeen=now;
         std::string snapshot="STATE";
         for(const auto& p:peers)
