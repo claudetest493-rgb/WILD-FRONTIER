@@ -21,12 +21,24 @@ std::optional<Reservation> Matchmaking::reserve(std::uint32_t token) {
   auto& slot=slots_[*index]; slot.players.push_back(token);
   return Reservation{static_cast<std::uint8_t>(*index),slot.port,token};
 }
+std::optional<Reservation> Matchmaking::takeAssigned() {
+  if(assigned_.empty()) return std::nullopt;
+  const auto reservation=assigned_.front();
+  assigned_.erase(assigned_.begin());
+  return reservation;
+}
 bool Matchmaking::release(std::uint32_t token) {
   for(auto& slot:slots_) {
     auto it=std::find(slot.players.begin(),slot.players.end(),token);
     if(it!=slot.players.end()) {
       slot.players.erase(it);
-      if(!waiting_.empty()) { auto next=waiting_.front(); waiting_.erase(waiting_.begin()); slot.players.push_back(next); }
+      if(!waiting_.empty()) {
+        const auto next=waiting_.front();
+        waiting_.erase(waiting_.begin());
+        slot.players.push_back(next);
+        const auto index=static_cast<std::size_t>(&slot-slots_.data());
+        assigned_.push_back({static_cast<std::uint8_t>(index),slot.port,next});
+      }
       return true;
     }
   }
