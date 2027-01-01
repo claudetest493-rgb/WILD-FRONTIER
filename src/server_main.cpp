@@ -116,8 +116,12 @@ int main(int argc,char**argv) {
       peers.erase(it);
     } else if(it!=peers.end()&&msg.rfind("MOVE ",0)==0) {
       float x=0,y=0,z=0;
-      if(std::sscanf(msg.c_str()+5,"%f %f %f",&x,&y,&z)==3&&
-         std::isfinite(x)&&std::isfinite(y)&&std::isfinite(z)) {
+      int consumed=0;
+      const bool parsed=std::sscanf(msg.c_str()+5,"%f %f %f %n",
+                                    &x,&y,&z,&consumed)==3;
+      const bool noTrailingData=parsed&&msg[5+consumed]=='\0';
+      if(noTrailingData&&std::isfinite(x)&&
+         std::isfinite(y)&&std::isfinite(z)) {
         x=std::clamp(x,-100000.0f,100000.0f);
         y=std::clamp(y,-100000.0f,100000.0f);
         z=std::clamp(z,-100000.0f,100000.0f);
