@@ -53,7 +53,7 @@ int main() {
     if(now-fpsWindow>=0.5) {
       const int fps=static_cast<int>(fpsFrames/(now-fpsWindow));
       const std::string objective=world.missionComplete()?"MISSION COMPLETE":"SHARDS "+std::to_string(world.collectedShards())+"/3";
-      const std::string online=network.connected()?"ONLINE":"OFFLINE";
+      const std::string online=network.serverFull()?"SERVER FULL":(network.connected()?"ONLINE":"OFFLINE");
       const std::string title="WILD FRONTIER  |  "+online+"  |  "+objective+"  |  "+std::to_string(fps)+" FPS";
       glfwSetWindowTitle(window,title.c_str()); fpsFrames=0; fpsWindow=now;
     }
