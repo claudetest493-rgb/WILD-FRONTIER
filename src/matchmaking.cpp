@@ -7,7 +7,7 @@ void Matchmaking::provision(std::size_t index) {
   slots_[index].active=true;
 }
 std::optional<Reservation> Matchmaking::reserve(std::uint32_t token) {
-  if(token==0) return std::nullopt;
+  if(token==0 || std::find(waiting_.begin(),waiting_.end(),token)!=waiting_.end()) return std::nullopt;
   for(const auto& slot:slots_) for(auto existing:slot.players) if(existing==token) return std::nullopt;
   auto findRoom=[&]() -> std::optional<std::size_t> {
     for(std::size_t i=0;i<MaxServers;++i)
