@@ -20,7 +20,7 @@ The repository includes a UDP dedicated-server executable and a desktop client t
 - A single server accepts up to 30 connected UDP endpoints.
 - Clients send movement updates and receive player-position snapshots; the server rejects non-finite coordinates and implausible large position jumps.
 - Explicit LEAVE packets free a slot; inactive peers expire after 15 seconds.
-- The client retries joining and marks its connection offline after a 4-second response timeout.
+- The client retries joining after timeouts, stops retrying when a server explicitly reports `FULL`, and displays a distinct server-full status.
 - The integration test covers 30 seats, rejection of a 31st endpoint, invalid coordinate rejection, movement snapshots, and slot reuse.
 
 This is transport groundwork, **not a production online game**. There is no deployed public server, automatic coordinator that provisions three servers, secure account/session authentication, encrypted transport, authoritative movement validation, lag compensation, or production anti-cheat. Do not expose the current UDP server directly to untrusted public traffic.
