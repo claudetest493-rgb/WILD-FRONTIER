@@ -17,6 +17,9 @@ void Camera::update(GLFWwindow* window, float dt, const glm::vec3& followTarget)
   lastX_=x; lastY_=y;
   updateOrbit(dx,dy,followTarget);
 }
+void Camera::update(const InputState& input,const glm::vec3& followTarget) {
+  updateOrbit(input.lookX,input.lookY,followTarget);
+}
 void Camera::updateOrbit(float deltaX,float deltaY,const glm::vec3& followTarget) {
   yaw_ += deltaX*0.16f;
   pitch_ -= deltaY*0.13f;
