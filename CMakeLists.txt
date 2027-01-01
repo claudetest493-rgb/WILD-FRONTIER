@@ -19,7 +19,7 @@ FetchContent_Declare(glm GIT_REPOSITORY https://github.com/g-truc/glm.git GIT_TA
 FetchContent_MakeAvailable(glm)
 
 find_package(OpenGL REQUIRED)
-add_executable(WildFrontier src/main.cpp src/renderer.cpp src/world.cpp src/camera.cpp src/matchmaking.cpp)
+add_executable(WildFrontier src/main.cpp src/renderer.cpp src/world.cpp src/camera.cpp src/player.cpp src/matchmaking.cpp)
 target_include_directories(WildFrontier PRIVATE include)
 target_link_libraries(WildFrontier PRIVATE glfw glad_gl_core_33 glm::glm OpenGL::GL)
 target_compile_definitions(WildFrontier PRIVATE GLFW_INCLUDE_NONE)
